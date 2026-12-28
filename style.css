@@ -167,3 +167,10 @@ h2{font-size:17px;margin:4px 0 0;color:var(--amber)}
   .price-card b{font-size:38px}
   .big{padding:14px;font-size:18px}
 }
+
+/* ---------- rank progress + day stats ---------- */
+.rankbar{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rankbar-top{font-size:12px;color:var(--dim);margin-bottom:7px;text-align:center}
+.rankbar-track{height:9px;background:#160f06;border-radius:6px;overflow:hidden}
+.rankbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber2),var(--amber));transition:width .4s}
+.daystats{font-size:12px;color:var(--dim);text-align:center;line-height:1.7}

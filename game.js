@@ -40,7 +40,7 @@
       money: 90,
       plastic: 0, iron: 0, pipes: 0,
       day: 1, time: DAY_LEN,
-      earned: 0, made: 0, sold: 0,
+      earned: 0, made: 0, sold: 0, madeDay: 0, soldDay: 0,
       prices: { plastic: 14, iron: 23, pipe: 30 },
       prevPrice: 30,
       up: { press: 0, store: 0, cart: 0, worker: 0 },
@@ -132,6 +132,7 @@
   function newDay() {
     S.day++;
     S.time = DAY_LEN;
+    S.madeDay = 0; S.soldDay = 0;
     S.prevPrice = pipePrice();
     S.prices.plastic = ri(11, 19);
     S.prices.iron = ri(18, 28);
@@ -153,13 +154,13 @@
     var short_ = rent - paid;
     var rows = '';
     rows += '<div class="row"><span>إيجار الورشة</span><span>' + money(rent) + ' جنيه</span></div>';
-    rows += '<div class="row"><span>أنابيب عملتها</span><span>' + S.made + '</span></div>';
-    rows += '<div class="row"><span>أنابيب بعتها</span><span>' + S.sold + '</span></div>';
+    rows += '<div class="row"><span>أنابيب عملتها النهارده</span><span>' + S.madeDay + '</span></div>';
+    rows += '<div class="row"><span>أنابيب بعتها النهارده</span><span>' + S.soldDay + '</span></div>';
     rows += '<div class="row"><span>فلوس معاك دلوقتي</span><span>' + money(S.money) + ' جنيه</span></div>';
     if (short_ > 0) {
       rows += '<p style="color:#ffb3a7;text-align:center;margin-top:10px">مقدرتش تدفع كل الإيجار. الأسطى قالك: «شغّل حالك يا ولد» ومشي.</p>';
     }
-    if (before > rent) rows += '<p class="big-num">+' + money(before - rent) + ' جنيه صافي</p>';
+    if (before >= rent) rows += '<p class="big-num">معاك دلوقتي ' + money(before - rent) + ' جنيه</p>';
     showModal('خلص اليوم ' + S.day, rows);
     beep(220, 0.25, 'sine', 0.05);
     newDay();
@@ -215,6 +216,23 @@
     $('#machine-state').textContent = S.pipes >= maxPipes() ? 'المخزن مليان' :
       (S.plastic < 1 || S.iron < 1 ? 'محتاج خردة' : 'جاهز');
 
+    // rank progress
+    var nx = null, prevAt = 0;
+    for (var r = 0; r < RANKS.length; r++) {
+      if (S.earned >= RANKS[r].at) prevAt = RANKS[r].at;
+      else if (!nx) nx = RANKS[r];
+    }
+    var rn = $('#rank-next'), rf = $('#rankbar-fill');
+    if (nx) {
+      rn.textContent = 'فاضل ' + money(nx.at - S.earned) + ' جنيه وتبقى ' + nx.name;
+      rf.style.width = Math.max(2, Math.min(100, (S.earned - prevAt) / (nx.at - prevAt) * 100)) + '%';
+    } else {
+      rn.textContent = 'أنت على القمة يا معلم 🏆';
+      rf.style.width = '100%';
+    }
+    var ds = $('#daystats');
+    if (ds) ds.innerHTML = 'النهارده: عملت <b>' + (S.madeDay || 0) + '</b> أنبوبة · بعت <b>' + (S.soldDay || 0) + '</b>';
+
     renderUpgrades();
     var pct = Math.max(0, S.time / DAY_LEN) * 100;
     var fill = $('#daybar-fill');
@@ -261,7 +279,7 @@
       S.plastic -= 1; S.iron -= 1;
       var room = maxPipes() - S.pipes;
       got = Math.min(got, room);
-      S.pipes += got; S.made += got;
+      S.pipes += got; S.made += got; S.madeDay += got;
       beep(perfect ? 880 : 660, 0.09, 'square', 0.06);
       if (perfect) { beep(1180, 0.12, 'triangle', 0.05); buzz(25); }
       var x = ev && ev.clientX ? ev.clientX : window.innerWidth / 2;
@@ -280,7 +298,7 @@
     if (S.pipes <= 0) return;
     var p = pipePrice();
     var total = S.pipes * p;
-    S.money += total; S.earned += total; S.sold += S.pipes;
+    S.money += total; S.earned += total; S.sold += S.pipes; S.soldDay += S.pipes;
     var n = S.pipes; S.pipes = 0;
     beep(700, 0.1, 'sine', 0.07);
     setTimeout(function () { beep(950, 0.14, 'sine', 0.06); }, 90);
@@ -295,7 +313,7 @@
     var q = S.order.qty;
     if (S.pipes < q) return;
     var total = Math.round(S.prices.pipe * S.order.bonus * priceMult()) * q;
-    S.pipes -= q; S.money += total; S.earned += total; S.sold += q;
+    S.pipes -= q; S.money += total; S.earned += total; S.sold += q; S.soldDay += q;
     S.order = null;
     beep(760, 0.12, 'sine', 0.07);
     setTimeout(function () { beep(1050, 0.16, 'sine', 0.06); }, 100);
@@ -378,7 +396,7 @@
       if (S.workerT >= iv) {
         S.workerT = 0;
         if (S.plastic >= 1 && S.iron >= 1 && S.pipes < maxPipes()) {
-          S.plastic -= 1; S.iron -= 1; S.pipes++; S.made++;
+          S.plastic -= 1; S.iron -= 1; S.pipes++; S.made++; S.madeDay++;
           toast('العامل عمل أنبوبة 🧑‍🏭', 'good');
           save(); render();
         }
@@ -427,7 +445,8 @@
         '<p>٢) من «ورشة» دوس «شغّل المكبس» لما المؤشر يبقى في النص الأخضر. النص بالظبط = أنبوبة زيادة.</p>' +
         '<p>٣) من «بيع» بيع الأنابيب بالسعر اللي النهارده. لو في طلبية، سلّمها وتاخد أكتر.</p>' +
         '<p>٤) من «تطوير» حسّن المكبس والمخزن والعربية، وجيب عامل يساعدك.</p>' +
-        '<p>آخر اليوم بيتخصم إيجار الورشة. كل ما تكسب أكتر، رتبتك تكبر.</p>');
+        '<p>آخر اليوم بيتخصم إيجار الورشة. كل ما تكسب أكتر، رتبتك تكبر.</p>' +
+        '<p style="color:#ffb020">عشان تحطها على الشاشة: من كروم دوس ⋮ ← Add to Home screen.</p>');
     });
     $('#modal-close').addEventListener('click', hideModal);
     $('#btn-sound').addEventListener('click', function () {
