@@ -1,4 +1,4 @@
-const CACHE = 'warsha-elosta-v3';
+const CACHE = 'warsha-elosta-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -17,11 +17,17 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const stale = keys.filter((k) => k !== CACHE);
+    await Promise.all(stale.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // a new build landed: pull open pages onto it once
+    if (stale.length) {
+      const cs = await self.clients.matchAll({ type: 'window' });
+      cs.forEach((c) => { try { c.navigate(c.url); } catch (err) {} });
+    }
+  })());
 });
 
 self.addEventListener('fetch', (e) => {
