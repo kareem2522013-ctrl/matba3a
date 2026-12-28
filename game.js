@@ -124,7 +124,7 @@
   }
   function hideModal() {
     $('#modal').classList.add('hidden');
-    running = true;
+    running = !$('#game').classList.contains('hidden');
     lastT = 0;
   }
 
@@ -210,10 +210,10 @@
     z.style.left = ((1 - zoneW()) / 2 * 100) + '%';
     if (!z.firstChild) { var core = document.createElement('div'); core.className = 'core'; z.appendChild(core); }
 
-    var canPress = S.plastic >= 2 && S.iron >= 2 && S.pipes < maxPipes();
+    var canPress = S.plastic >= 1 && S.iron >= 1 && S.pipes < maxPipes();
     $('#btn-press').disabled = !canPress;
     $('#machine-state').textContent = S.pipes >= maxPipes() ? 'المخزن مليان' :
-      (S.plastic < 2 || S.iron < 2 ? 'محتاج خردة' : 'جاهز');
+      (S.plastic < 1 || S.iron < 1 ? 'محتاج خردة' : 'جاهز');
 
     renderUpgrades();
     var pct = Math.max(0, S.time / DAY_LEN) * 100;
@@ -249,9 +249,8 @@
 
   function press(ev) {
     if (!S) return;
-    if (S.plastic < 2 || S.iron < 2) { toast('محتاج ٢ بلاستيك و٢ حديد', 'bad'); switchTab('scrap'); return; }
+    if (S.plastic < 1 || S.iron < 1) { toast('محتاج بلاستيك وحديد', 'bad'); switchTab('scrap'); return; }
     if (S.pipes >= maxPipes()) { toast('المخزن مليان — بيع الأول', 'bad'); switchTab('sell'); return; }
-    S.plastic -= 2; S.iron -= 2;
     var center = 0.5;
     var d = Math.abs(markerPos - center);
     var half = zoneW() / 2;
@@ -259,6 +258,7 @@
     if (d <= half * 0.42) { got = 2; perfect = true; }
     else if (d <= half) { got = 1; }
     if (got > 0) {
+      S.plastic -= 1; S.iron -= 1;
       var room = maxPipes() - S.pipes;
       got = Math.min(got, room);
       S.pipes += got; S.made += got;
@@ -377,8 +377,8 @@
       var iv = 13 - 2.5 * S.up.worker;
       if (S.workerT >= iv) {
         S.workerT = 0;
-        if (S.plastic >= 2 && S.iron >= 2 && S.pipes < maxPipes()) {
-          S.plastic -= 2; S.iron -= 2; S.pipes++; S.made++;
+        if (S.plastic >= 1 && S.iron >= 1 && S.pipes < maxPipes()) {
+          S.plastic -= 1; S.iron -= 1; S.pipes++; S.made++;
           toast('العامل عمل أنبوبة 🧑‍🏭', 'good');
           save(); render();
         }
