@@ -1,15 +1,39 @@
-/* retire worker: clears the old playable copy and removes itself */
-self.addEventListener('install', () => self.skipWaiting());
+const CACHE = 'warsha-elosta-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './game.js',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
 self.addEventListener('activate', (e) => {
-  e.waitUntil((async () => {
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
-    } catch (err) {}
-    try { await self.registration.unregister(); } catch (err) {}
-    try {
-      const cs = await self.clients.matchAll({ type: 'window' });
-      cs.forEach(c => { try { c.navigate(c.url); } catch (err) {} });
-    } catch (err) {}
-  })());
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then((hit) => {
+      if (hit) return hit;
+      return fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => { try { c.put(e.request, copy); } catch (err) {} });
+        return res;
+      }).catch(() => caches.match('./index.html'));
+    })
+  );
 });

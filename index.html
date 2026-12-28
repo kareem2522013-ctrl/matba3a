@@ -2,53 +2,112 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1020">
-<meta name="description" content="لعبة المطبعة — قريباً جداً">
-<title>لعبة المطبعة — قريباً جداً</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{min-height:100%}
-  body{
-    background:radial-gradient(1200px 700px at 50% -10%, #1b2a55 0%, #0a1020 55%, #070b16 100%);
-    color:#eaf0ff;
-    font-family:"Noto Sans Arabic","Noto Naskh Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
-    display:flex;align-items:center;justify-content:center;
-    padding:28px 18px;min-height:100vh;
-  }
-  .card{
-    width:100%;max-width:520px;text-align:center;
-    background:linear-gradient(180deg, rgba(22,34,74,.92), rgba(10,16,32,.92));
-    border:1px solid rgba(255,224,138,.28);
-    border-radius:28px;
-    padding:34px 26px 30px;
-    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .hero{width:132px;height:132px;display:block;margin:0 auto 18px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.5))}
-  .shop{
-    display:inline-block;
-    background:#0e1a37;border:2px solid #ffd166;border-radius:14px;
-    color:#ffe08a;font-weight:800;font-size:17px;
-    padding:8px 20px;margin-bottom:22px;
-    letter-spacing:.2px;
-  }
-  h1{
-    font-size:clamp(34px,10vw,54px);font-weight:900;line-height:1.15;
-    color:#ffd166;
-    text-shadow:0 6px 26px rgba(255,209,102,.28);
-    margin-bottom:14px;
-  }
-  .line{font-size:17px;line-height:1.8;color:#c9d6f2}
-  .credit{margin-top:26px;font-size:13px;color:#8fa2c9}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a1209">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ورشة الأنابيب</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card">
-    <img class="hero" src="icon-512.png" alt="لعبة المطبعة">
-    <p class="shop">محاكي المطبعة</p>
-    <h1>قريباً جداً</h1>
-    <p class="line">لعبة المطبعة جاية قريب على المتصفح — استنّى المفاجأة</p>
-    <p class="credit">المطور: Kareem magdy elgnany</p>
+
+<div id="splash" class="screen">
+  <div class="splash-card">
+    <div class="logo">🔧</div>
+    <h1 id="game-title">ورشة الأنابيب</h1>
+    <p class="credit">المطور: كريم</p>
+    <p class="sub">اشتري خردة بلاستيك وحديد قديم… اعمل أنابيب… وبيعها واكبر</p>
+    <button id="btn-start" class="big">ابدأ الشغل</button>
+    <div class="splash-foot">
+      <button id="btn-help" class="mini">إزاي تلعب؟</button>
+      <button id="btn-sound" class="mini" aria-label="الصوت">🔊</button>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="hidden">
+  <header id="hud">
+    <div class="hud-item"><span class="lbl">فلوس</span><b id="hud-money">0</b></div>
+    <div class="hud-item"><span class="lbl">اليوم</span><b id="hud-day">1</b></div>
+    <div class="hud-item wide"><span class="lbl">رتبتك</span><b id="hud-rank">صبي ورشة</b></div>
+  </header>
+  <div id="daybar"><div id="daybar-fill"></div><span id="daybar-txt">اليوم</span></div>
+
+  <main>
+    <section class="tab" id="tab-scrap">
+      <div class="stock-row">
+        <div class="stock"><span>🧴 بلاستيك</span><b id="st-plastic">0</b></div>
+        <div class="stock"><span>🔩 حديد</span><b id="st-iron">0</b></div>
+        <div class="stock"><span>🧱 أنابيب</span><b id="st-pipes">0</b></div>
+      </div>
+      <h2>سوق الخردة</h2>
+      <div class="buy-row">
+        <div class="buy-info"><b>شكارة بلاستيك</b><span>+٥ وحدات</span></div>
+        <button class="buy-btn" data-buy="plastic">٠ جنيه</button>
+      </div>
+      <div class="buy-row">
+        <div class="buy-info"><b>شكارة حديد خردة</b><span>+٥ وحدات</span></div>
+        <button class="buy-btn" data-buy="iron">٠ جنيه</button>
+      </div>
+      <p class="hint">السعر بيتغيّر كل يوم. اشتري وقت ما يكون رخيص.</p>
+    </section>
+
+    <section class="tab hidden" id="tab-shop">
+      <div class="machine">
+        <div class="machine-top"><span>المكبس</span><span id="machine-state">جاهز</span></div>
+        <div class="track" id="track">
+          <div class="zone" id="zone"></div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="recipe">كل أنبوبة: ٢ بلاستيك + ٢ حديد</div>
+      </div>
+      <button id="btn-press" class="big press">شغّل المكبس</button>
+      <div class="truck hidden" id="truck"><span>🚚</span><b>خردة ببلاش — دوس!</b></div>
+    </section>
+
+    <section class="tab hidden" id="tab-sell">
+      <div class="price-card">
+        <div class="pc-label">سعر الأنبوبة النهارده</div>
+        <b id="sell-price">٠</b>
+        <div id="price-trend" class="trend">—</div>
+      </div>
+      <button id="btn-sell-all" class="big sell">بيع الكل (<span id="sell-count">٠</span>)</button>
+      <div id="order" class="order hidden">
+        <div class="order-top">📋 طلبية</div>
+        <div class="order-body" id="order-body"></div>
+        <button id="btn-order" class="big small">سلّم الطلبية</button>
+      </div>
+      <p class="hint">لو السعر عالي النهارده، بيع كل اللي عندك.</p>
+    </section>
+
+    <section class="tab hidden" id="tab-up">
+      <h2>طوّر الورشة</h2>
+      <div id="upgrades"></div>
+    </section>
   </main>
+
+  <nav id="tabs">
+    <button data-tab="scrap" class="on">🛒 خردة</button>
+    <button data-tab="shop">⚙️ ورشة</button>
+    <button data-tab="sell">💰 بيع</button>
+    <button data-tab="up">⬆️ تطوير</button>
+  </nav>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<div id="modal" class="hidden">
+  <div class="modal-card">
+    <h3 id="modal-title">عنوان</h3>
+    <div id="modal-body"></div>
+    <button id="modal-close" class="big">تمام</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
 </body>
 </html>
