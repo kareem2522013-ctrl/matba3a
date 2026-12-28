@@ -1,4 +1,4 @@
-const CACHE = 'warsha-elosta-v1';
+const CACHE = 'warsha-elosta-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -26,14 +26,28 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then((hit) => {
-      if (hit) return hit;
-      return fetch(e.request).then((res) => {
+  const req = e.request;
+
+  // pages: try the network first so a new build shows up, fall back to cache offline
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => { try { c.put(e.request, copy); } catch (err) {} });
+        caches.open(CACHE).then((c) => { try { c.put('./index.html', copy); } catch (err) {} });
         return res;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => { try { c.put(req, copy); } catch (err) {} });
+        return res;
+      });
     })
   );
 });
