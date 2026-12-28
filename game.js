@@ -183,6 +183,9 @@
     pb.disabled = S.money < S.prices.plastic;
     ib.disabled = S.money < S.prices.iron;
 
+    var ms = $('#mstock');
+    if (ms) ms.textContent = '🧴 ' + S.plastic + ' · 🔩 ' + S.iron + ' · 🧱 ' + S.pipes + '/' + maxPipes();
+
     $('#sell-price').textContent = money(pipePrice());
     var tr = $('#price-trend');
     var diff = pipePrice() - S.prevPrice;

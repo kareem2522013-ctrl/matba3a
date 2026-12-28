@@ -171,6 +171,8 @@ h2{font-size:17px;margin:4px 0 0;color:var(--amber)}
 /* ---------- rank progress + day stats ---------- */
 .rankbar{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .rankbar-top{font-size:12px;color:var(--dim);margin-bottom:7px;text-align:center}
-.rankbar-track{height:9px;background:#160f06;border-radius:6px;overflow:hidden}
-.rankbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber2),var(--amber));transition:width .4s}
+.rankbar-track{height:12px;background:#3a2a16;border:1px solid #5a3f1e;border-radius:7px;overflow:hidden}
+.rankbar-fill{height:100%;width:0;background:linear-gradient(90deg,#ff8a00,#ffd740);box-shadow:0 0 10px rgba(255,176,32,.6);transition:width .4s}
 .daystats{font-size:12px;color:var(--dim);text-align:center;line-height:1.7}
+
+.mstock{font-size:13px;color:var(--dim);text-align:center;margin:-2px 0 10px}
